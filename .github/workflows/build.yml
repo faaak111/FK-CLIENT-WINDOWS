@@ -1,9 +1,9 @@
-name: FK CLIENT 0.10 - Compilar Windows x64
+name: FK CLIENT 0.11 - Compilar Windows x64
 on:
   workflow_dispatch:
   push:
     paths:
-      - 'FK_Client_0.10_source*.zip'
+      - 'FK_Client_0.11_source*.zip'
       - '.github/workflows/build.yml'
 permissions:
   contents: read
@@ -21,20 +21,20 @@ jobs:
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
-          $exact = Join-Path $PWD 'FK_Client_0.10_source.zip'
+          $exact = Join-Path $PWD 'FK_Client_0.11_source.zip'
           if (Test-Path -LiteralPath $exact -PathType Leaf) {
             $zip = $exact
           } else {
-            $files = @(Get-ChildItem -File | Where-Object { $_.Name -match '^FK_Client_0\.10_source\s*(\(\d+\))?\s*\.zip$' })
-            if ($files.Count -ne 1) { throw 'Sube un unico ZIP de la version 0.10 a la raiz del repositorio.' }
+            $files = @(Get-ChildItem -File | Where-Object { $_.Name -match '^FK_Client_0\.11_source\s*(\(\d+\))?\s*\.zip$' })
+            if ($files.Count -ne 1) { throw 'Sube un unico ZIP de la version 0.11 a la raiz del repositorio.' }
             $zip = $files[0].FullName
           }
           Write-Host "ZIP: $zip"
           Expand-Archive -LiteralPath $zip -DestinationPath proyecto
-          if (!(Test-Path proyecto/FK_Client_0.10_source/build-tools/build-windows.ps1)) { throw 'ZIP incorrecto' }
+          if (!(Test-Path proyecto/FK_Client_0.11_source/build-tools/build-windows.ps1)) { throw 'ZIP incorrecto' }
       - name: Compilar motor grafico y launcher; ejecutar pruebas
         shell: powershell
-        working-directory: proyecto/FK_Client_0.10_source
+        working-directory: proyecto/FK_Client_0.11_source
         run: |
           $ErrorActionPreference = 'Stop'
           & ./build-tools/build-windows.ps1
@@ -44,6 +44,6 @@ jobs:
       - name: Publicar binarios solo si la compilacion y pruebas pasan
         uses: actions/upload-artifact@v4
         with:
-          name: FK_Client_0.10_Windows_x64
-          path: proyecto/FK_Client_0.10_source/dist/
+          name: FK_Client_0.11_Windows_x64
+          path: proyecto/FK_Client_0.11_source/dist/
           if-no-files-found: error
