@@ -1,0 +1,40 @@
+name: FK CLIENT 0.6 - Compilar Windows x64
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'FK_Client_0.6_source.zip'
+      - '.github/workflows/build.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.x'
+          cache: false
+      - name: Extraer codigo fuente FK
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Expand-Archive -LiteralPath FK_Client_0.6_source.zip -DestinationPath proyecto
+          if (!(Test-Path proyecto/FK_Client_0.6_source/build-tools/build-windows.ps1)) { throw 'ZIP incorrecto' }
+      - name: Compilar motor grafico y launcher; ejecutar pruebas
+        shell: powershell
+        working-directory: proyecto/FK_Client_0.6_source
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & ./build-tools/build-windows.ps1
+          if (!(Test-Path dist/FK_Engine.dll) -or !(Test-Path dist/FK_Client.exe)) { throw 'Binarios faltantes' }
+          & ./dist/FK_Client.exe --selftest
+          if ($LASTEXITCODE -ne 0) { throw 'Autoprueba local fallida' }
+      - name: Publicar binarios solo si la compilacion y pruebas pasan
+        uses: actions/upload-artifact@v4
+        with:
+          name: FK_Client_0.6_Windows_x64
+          path: proyecto/FK_Client_0.6_source/dist/
+          if-no-files-found: error
